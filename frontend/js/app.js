@@ -910,16 +910,8 @@ window.addEventListener("pageshow", function (event) {
            }
 
     try {
-        const response = await fetch(
-            "http://127.0.0.1:8000/api/shipments"
-        );
-
-        if (!response.ok) {
-            throw new Error(`API request failed: ${response.status}`);
-        }
-
-        const result = await response.json();
-
+       const result = await spApiRequest("/shipments");
+       
         const existingShipments = getShipmentsDataset();
 
         state.shipments = (Array.isArray(result.items) ? result.items : []).map((item) => {

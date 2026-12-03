@@ -1,6 +1,9 @@
 import csv
 from pathlib import Path
-from fastapi import APIRouter, HTTPException, Query
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from backend.api.dependencies import get_current_user
+
 
 router = APIRouter(tags=["shipments"])
 DATA_FILE = Path(__file__).resolve().parents[2] / "data" / "raw" / "shipments.csv"
@@ -33,7 +36,12 @@ def load_shipments():
         return SEED_SHIPMENTS
 
 @router.get("/shipments")
-def list_shipments(status: str | None = Query(default=None), search: str | None = Query(default=None)):
+
+def list_shipments(
+    status: str | None = Query(default=None), 
+    search: str | None = Query(default=None),
+    current_user=Depends(get_current_user),
+):
     rows = load_shipments()
     if status:
         rows = [row for row in rows if str(row.get("status", "")).upper() == status.upper()]
@@ -43,7 +51,11 @@ def list_shipments(status: str | None = Query(default=None), search: str | None 
     return {"count": len(rows), "items": rows}
 
 @router.get("/shipments/{shipment_id}")
-def get_shipment(shipment_id: str):
+def get_shipment(
+    shipment_id: str,
+    current_user=Depends(get_current_user),
+):
+
     for row in load_shipments():
         if row.get("id") == shipment_id:
             return row
